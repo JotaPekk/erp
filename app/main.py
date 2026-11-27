@@ -1,10 +1,17 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from app.routers import fornecedores
+from app.database import Base, engine
+from app import models
 
 app = FastAPI(title="ERP")
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+app.include_router(fornecedores.router)
+
+Base.metadata.create_all(bind=engine)
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")
