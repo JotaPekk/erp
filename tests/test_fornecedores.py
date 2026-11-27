@@ -29,7 +29,6 @@ def test_buscar_fornecedor_inexistente(client):
     assert resposta.json() == {"detail": "Fornecedor não encontrado"}
 
 
-
 def test_delete_inativar_fornecedor(client):
     resposta = client.post("/fornecedores/", json=FORNECEDOR)
     fornecedor_id = resposta.json()["id"]
