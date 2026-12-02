@@ -4,6 +4,7 @@ from app.routers import fornecedores
 from app.database import Base, engine
 from app import models
 from app.routers import categorias
+from app.routers import produtos
 
 app = FastAPI(title="ERP")
 
@@ -14,6 +15,8 @@ def health():
 app.include_router(categorias.router)
 
 app.include_router(fornecedores.router)
+
+app.include_router(produtos.router)
 
 Base.metadata.create_all(bind=engine)
 
