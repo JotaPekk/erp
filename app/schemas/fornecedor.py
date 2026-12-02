@@ -26,6 +26,7 @@ class FornecedorUpdate(BaseModel):
     telefone: str | None = None
     endereco: str | None = None
     ativo: bool | None = None
+    
     @field_validator("nome","ativo")
     @classmethod
     def campo_nao_pode_ser_nulo(cls, valor, info):

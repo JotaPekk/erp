@@ -3,12 +3,15 @@ from fastapi.staticfiles import StaticFiles
 from app.routers import fornecedores
 from app.database import Base, engine
 from app import models
+from app.routers import categorias
 
 app = FastAPI(title="ERP")
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+app.include_router(categorias.router)
 
 app.include_router(fornecedores.router)
 

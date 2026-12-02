@@ -34,7 +34,8 @@ def criar_fornecedor(dados: FornecedorCreate, db: Session = Depends(get_db)):
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="CNPJ já cadastrado",)
+            detail="CNPJ já cadastrado",
+            )
     db.refresh(fornecedor)
     return fornecedor
 
