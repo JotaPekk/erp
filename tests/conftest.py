@@ -46,18 +46,3 @@ def fornecedor_id(client):
         json={"nome": "Distribuidora Alfa", "cnpj": "12345678000190"},
     )
     return resposta.json()["id"]
-
-
-def criar_produto(client, categoria_id, fornecedor_id=None):
-    dados = {
-        "sku": "REF-001",
-        "nome": "Refrigerante 2L",
-        "preco_custo": "5.00",
-        "preco_venda": "9.50",
-        "categoria_id": categoria_id,
-    }
-    if fornecedor_id is not None:
-        dados["fornecedor_id"] = fornecedor_id
-    resposta = client.post("/produtos/", json=dados)
-    assert resposta.status_code == 201
-    return resposta.json()["id"]
