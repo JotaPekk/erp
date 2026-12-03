@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from app.database import get_db
 from app.models.categoria import Categoria
 from app.schemas.categoria import CategoriaCreate, CategoriaOut, CategoriaUpdate
+from app.services.integridade import garantir_categoria_sem_produtos_ativos
 
 router = APIRouter(prefix="/categorias", tags=["Categorias"])
 
@@ -62,14 +63,15 @@ def obter_categoria(categoria_id: int, db: Session = Depends(get_db)):
 @router.patch("/{categoria_id}", response_model=CategoriaOut)
 def atualizar_categoria(categoria_id: int, dados: CategoriaUpdate, db: Session = Depends(get_db)):
     categoria = buscar_categoria_ou_404(categoria_id, db)
-
+    if dados.ativo is False:
+        garantir_categoria_sem_produtos_ativos(db, categoria.id)
     if dados.nome and dados.nome != categoria.nome:
         if db.query(Categoria).filter(Categoria.nome == dados.nome).first():
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Categoria já cadastrada",
             )
-
+        
     for chave, valor in dados.model_dump(exclude_unset=True).items():
         setattr(categoria, chave, valor)
 
@@ -88,6 +90,7 @@ def atualizar_categoria(categoria_id: int, dados: CategoriaUpdate, db: Session =
 @router.delete("/{categoria_id}", status_code=status.HTTP_204_NO_CONTENT)
 def deletar_categoria(categoria_id: int, db: Session = Depends(get_db)):
     categoria = buscar_categoria_ou_404(categoria_id, db)
+    garantir_categoria_sem_produtos_ativos(db, categoria_id)
     categoria.ativo = False
     db.commit()
     return None

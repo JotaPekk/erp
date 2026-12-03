@@ -3,21 +3,6 @@ from decimal import Decimal
 import pytest
 
 
-@pytest.fixture
-def categoria_id(client):
-    resposta = client.post("/categorias/", json={"nome": "Bebidas"})
-    return resposta.json()["id"]
-
-
-@pytest.fixture
-def fornecedor_id(client):
-    resposta = client.post(
-        "/fornecedores/",
-        json={"nome": "Distribuidora Alfa", "cnpj": "12345678000190"},
-    )
-    return resposta.json()["id"]
-
-
 def produto_payload(categoria_id, **extra):
     dados = {
         "sku": "ref-001",

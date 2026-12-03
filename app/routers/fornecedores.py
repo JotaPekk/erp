@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from app.database import get_db
 from app.models.fornecedor import Fornecedor
 from app.schemas.fornecedor import FornecedorCreate, FornecedorOut, FornecedorUpdate
+from app.services.integridade import garantir_fornecedor_sem_produtos_ativos
 
 router = APIRouter(prefix="/fornecedores", tags=["Fornecedores"])
 
@@ -62,6 +63,8 @@ def obter_fornecedor(fornecedor_id: int, db: Session = Depends(get_db)):
 @router.patch("/{fornecedor_id}", response_model=FornecedorOut)
 def atualizar_fornecedor(fornecedor_id: int, dados: FornecedorUpdate, db: Session = Depends(get_db)):
     fornecedor = buscar_fornecedor_ou_404(fornecedor_id, db)
+    if dados.ativo is False:
+        garantir_fornecedor_sem_produtos_ativos(db, fornecedor.id)
     for key, value in dados.model_dump(exclude_unset=True).items():
         setattr(fornecedor, key, value)
     db.commit()
@@ -72,6 +75,7 @@ def atualizar_fornecedor(fornecedor_id: int, dados: FornecedorUpdate, db: Sessio
 @router.delete("/{fornecedor_id}", status_code=status.HTTP_204_NO_CONTENT)
 def deletar_fornecedor(fornecedor_id: int, db: Session = Depends(get_db)):
     fornecedor = buscar_fornecedor_ou_404(fornecedor_id, db)
+    garantir_fornecedor_sem_produtos_ativos(db, fornecedor.id)
     fornecedor.ativo = False
     db.commit()
     return None
