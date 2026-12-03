@@ -211,3 +211,83 @@ def test_delete_inativa_e_reativa(client, categoria_id):
     resposta = client.patch(f"/produtos/{produto_id}", json={"ativo": True})
     assert resposta.status_code == 200
     assert len(client.get("/produtos/").json()) == 1
+
+
+# ---------- reativação segura ----------
+
+def test_reativar_produto_com_categoria_inativa(client, categoria_id):
+    produto_id = client.post("/produtos/", json=produto_payload(categoria_id)).json()["id"]
+    assert client.delete(f"/produtos/{produto_id}").status_code == 204
+    assert client.delete(f"/categorias/{categoria_id}").status_code == 204
+
+    resposta = client.patch(f"/produtos/{produto_id}", json={"ativo": True})
+    assert resposta.status_code == 422
+    assert resposta.json() == {"detail": "Categoria não encontrada ou inativa"}
+    assert client.get(f"/produtos/{produto_id}").json()["ativo"] is False
+
+    client.patch(f"/categorias/{categoria_id}", json={"ativo": True})
+    resposta = client.patch(f"/produtos/{produto_id}", json={"ativo": True})
+    assert resposta.status_code == 200
+    assert resposta.json()["ativo"] is True
+
+
+def test_reativar_produto_com_fornecedor_inativo(client, categoria_id, fornecedor_id):
+    produto_id = client.post(
+        "/produtos/",
+        json=produto_payload(categoria_id, fornecedor_id=fornecedor_id),
+    ).json()["id"]
+    assert client.delete(f"/produtos/{produto_id}").status_code == 204
+    assert client.delete(f"/fornecedores/{fornecedor_id}").status_code == 204
+
+    resposta = client.patch(f"/produtos/{produto_id}", json={"ativo": True})
+    assert resposta.status_code == 422
+    assert resposta.json() == {"detail": "Fornecedor não encontrado ou inativo"}
+    assert client.get(f"/produtos/{produto_id}").json()["ativo"] is False
+
+    client.patch(f"/fornecedores/{fornecedor_id}", json={"ativo": True})
+    resposta = client.patch(f"/produtos/{produto_id}", json={"ativo": True})
+    assert resposta.status_code == 200
+    assert resposta.json()["ativo"] is True
+
+
+def test_reativar_produto_trocando_a_categoria(client, categoria_id):
+    nova_categoria = client.post("/categorias/", json={"nome": "Limpeza"}).json()["id"]
+    produto_id = client.post("/produtos/", json=produto_payload(categoria_id)).json()["id"]
+    assert client.delete(f"/produtos/{produto_id}").status_code == 204
+    assert client.delete(f"/categorias/{categoria_id}").status_code == 204
+
+    resposta = client.patch(
+        f"/produtos/{produto_id}",
+        json={"ativo": True, "categoria_id": nova_categoria},
+    )
+    assert resposta.status_code == 200
+    assert resposta.json()["ativo"] is True
+    assert resposta.json()["categoria_id"] == nova_categoria
+
+
+def test_reativar_produto_desvinculando_o_fornecedor(client, categoria_id, fornecedor_id):
+    produto_id = client.post(
+        "/produtos/",
+        json=produto_payload(categoria_id, fornecedor_id=fornecedor_id),
+    ).json()["id"]
+    assert client.delete(f"/produtos/{produto_id}").status_code == 204
+    assert client.delete(f"/fornecedores/{fornecedor_id}").status_code == 204
+
+    resposta = client.patch(
+        f"/produtos/{produto_id}",
+        json={"ativo": True, "fornecedor_id": None},
+    )
+    assert resposta.status_code == 200
+    assert resposta.json()["ativo"] is True
+    assert resposta.json()["fornecedor_id"] is None
+
+
+def test_editar_produto_inativo_nao_exige_referencias_ativas(client, categoria_id):
+    produto_id = client.post("/produtos/", json=produto_payload(categoria_id)).json()["id"]
+    assert client.delete(f"/produtos/{produto_id}").status_code == 204
+    assert client.delete(f"/categorias/{categoria_id}").status_code == 204
+
+    resposta = client.patch(f"/produtos/{produto_id}", json={"nome": "Refrigerante 1L"})
+    assert resposta.status_code == 200
+    assert resposta.json()["nome"] == "Refrigerante 1L"
+    assert resposta.json()["ativo"] is False

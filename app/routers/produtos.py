@@ -95,8 +95,18 @@ def obter_produto(produto_id: int, db: Session = Depends(get_db)):
 @router.patch("/{produto_id}", response_model=ProdutoOut)
 def atualizar_produto(produto_id: int, dados: ProdutoUpdate, db: Session = Depends(get_db)):
     produto = buscar_produto_ou_404(produto_id, db)
-    validar_referencias(db, dados.categoria_id, dados.fornecedor_id)
-    for key, value in dados.model_dump(exclude_unset=True).items():
+    campos = dados.model_dump(exclude_unset=True)
+
+    validar_referencias(db, campos.get("categoria_id"), campos.get("fornecedor_id"))
+
+    if dados.ativo is True:
+        validar_referencias(
+            db,
+            campos.get("categoria_id", produto.categoria_id),
+            campos["fornecedor_id"] if "fornecedor_id" in campos else produto.fornecedor_id,
+        )
+
+    for key, value in campos.items():
         setattr(produto, key, value)
     db.commit()
     db.refresh(produto)
