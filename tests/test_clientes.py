@@ -94,7 +94,7 @@ def test_encontrar_cliente_ignorando_maiusculas_minusculas(client):
     cliente = {"nome": "Cliente Teste", "cpf_cnpj": "12345678909"}
     client.post("/clientes/", json=cliente)
 
-    resposta = client.get("/clientes/?nome=cliente teste")
+    resposta = client.get("/clientes/", params={"nome": "cliente teste"})
     assert resposta.status_code == 200
     assert len(resposta.json()) == 1
     assert resposta.json()[0]["nome"] == "Cliente Teste"
