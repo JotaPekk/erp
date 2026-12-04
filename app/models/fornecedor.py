@@ -1,6 +1,7 @@
 from sqlalchemy import Boolean, Column, Integer, String
 from app.database import Base
 
+
 class Fornecedor(Base):
     __tablename__ = "fornecedores"
 
