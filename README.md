@@ -12,8 +12,8 @@ ERP simples feito com FastAPI para praticar modelagem de dados, regras de negóc
 ## Como rodar
 
 ```powershell
-git clone https://github.com/JotaPekk/erp
-cd erp-portfolio
+git clone https://github.com/JotaPekk/erp.git
+cd erp
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
