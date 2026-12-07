@@ -53,12 +53,18 @@ tests/         testes automatizados
 - Produto só pode usar categoria e fornecedor ativos.
 - Categoria ou fornecedor com produtos ativos não pode ser inativado (409).
 - Produto inativo só volta a ficar ativo se a categoria e o fornecedor também estiverem ativos.
+- O saldo de estoque só muda por movimentações (ENTRADA, SAIDA ou AJUSTE), nunca por edição direta do produto.
+- Saída maior que o saldo retorna 409 e não grava nada.
+- Cada movimentação guarda o saldo anterior e o posterior, tornando o histórico auditável.
+- Movimentações são imutáveis: erro de lançamento se corrige com um ajuste.
+- Saldo e movimentação são gravados na mesma transação.
+- A origem da movimentação (manual, venda ou compra) é definida pelo servidor, não pelo cliente.
 
 ## Roadmap
 
 - [x] Estrutura do projeto e testes
 - [x] Cadastros: fornecedores, categorias, produtos e clientes
-- [ ] Estoque: movimentações, saldo e histórico
+- [x] Estoque: movimentações, saldo e histórico
 - [ ] Vendas
 - [ ] Compras
 - [ ] Financeiro: contas a pagar e a receber
