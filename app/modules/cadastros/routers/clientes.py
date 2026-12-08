@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
-from app.models.cliente import Cliente
-from app.schemas.cliente import ClienteCreate, ClienteOut, ClienteUpdate
+from app.modules.cadastros.models.cliente import Cliente
+from app.modules.cadastros.schemas.cliente import ClienteCreate, ClienteOut, ClienteUpdate
 
 router = APIRouter(prefix="/clientes", tags=["Clientes"])
 

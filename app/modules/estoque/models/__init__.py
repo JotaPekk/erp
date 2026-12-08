@@ -1,0 +1,1 @@
+from app.modules.estoque.models.movimentacao_estoque import MovimentacaoEstoque

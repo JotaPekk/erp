@@ -2,14 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.movimentacao_estoque import MovimentacaoEstoque
-from app.models.produto import Produto
-from app.schemas.movimentacao_estoque import (
+from app.modules.estoque.models.movimentacao_estoque import MovimentacaoEstoque
+from app.modules.cadastros.models.produto import Produto
+from app.modules.estoque.schemas.movimentacao_estoque import (
     MovimentacaoCreate,
     MovimentacaoOut,
     TipoMovimentacao,
 )
-from app.services.estoque import registrar_movimentacao
+from app.modules.estoque.services.estoque import registrar_movimentacao
 
 router = APIRouter(prefix="/movimentacoes", tags=["Movimentações"])
 

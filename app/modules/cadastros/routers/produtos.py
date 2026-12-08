@@ -3,10 +3,10 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
-from app.models.categoria import Categoria
-from app.models.fornecedor import Fornecedor
-from app.models.produto import Produto
-from app.schemas.produto import ProdutoCreate, ProdutoOut, ProdutoUpdate
+from app.modules.cadastros.models.categoria import Categoria
+from app.modules.cadastros.models.fornecedor import Fornecedor
+from app.modules.cadastros.models.produto import Produto
+from app.modules.cadastros.schemas.produto import ProdutoCreate, ProdutoOut, ProdutoUpdate
 
 router = APIRouter(prefix="/produtos", tags=["Produtos"])
 

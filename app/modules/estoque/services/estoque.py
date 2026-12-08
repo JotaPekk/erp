@@ -1,8 +1,8 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.models.movimentacao_estoque import MovimentacaoEstoque
-from app.models.produto import Produto
+from app.modules.estoque.models.movimentacao_estoque import MovimentacaoEstoque
+from app.modules.cadastros.models.produto import Produto
 
 
 def registrar_movimentacao(

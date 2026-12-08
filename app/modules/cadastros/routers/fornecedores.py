@@ -3,9 +3,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
-from app.models.fornecedor import Fornecedor
-from app.schemas.fornecedor import FornecedorCreate, FornecedorOut, FornecedorUpdate
-from app.services.integridade import garantir_fornecedor_sem_produtos_ativos
+from app.modules.cadastros.models.fornecedor import Fornecedor
+from app.modules.cadastros.schemas.fornecedor import FornecedorCreate, FornecedorOut, FornecedorUpdate
+from app.modules.cadastros.services.integridade import garantir_fornecedor_sem_produtos_ativos
 
 router = APIRouter(prefix="/fornecedores", tags=["Fornecedores"])
 

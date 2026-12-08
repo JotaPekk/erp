@@ -3,9 +3,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
-from app.models.categoria import Categoria
-from app.schemas.categoria import CategoriaCreate, CategoriaOut, CategoriaUpdate
-from app.services.integridade import garantir_categoria_sem_produtos_ativos
+from app.modules.cadastros.models.categoria import Categoria
+from app.modules.cadastros.schemas.categoria import CategoriaCreate, CategoriaOut, CategoriaUpdate
+from app.modules.cadastros.services.integridade import garantir_categoria_sem_produtos_ativos
 
 router = APIRouter(prefix="/categorias", tags=["Categorias"])
 

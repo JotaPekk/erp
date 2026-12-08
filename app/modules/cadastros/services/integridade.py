@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.models.produto import Produto
+from app.modules.cadastros.models.produto import Produto
 
 
 def garantir_categoria_sem_produtos_ativos(db: Session, categoria_id: int) -> None:

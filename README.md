@@ -26,35 +26,63 @@ Documentação interativa em `http://127.0.0.1:8000/docs`.
 ## Testes
 
 ```powershell
-pytest
+python -m pytest
 ```
 
 Os testes usam um banco SQLite em memória, separado do banco de desenvolvimento.
 
-## Estrutura
+## Arquitetura em módulos
+
+Cada área do ERP é um módulo em `app/modules/`, com a mesma organização interna:
 
 ```
 app/
-  models/      tabelas (SQLAlchemy)
-  schemas/     validação de entrada e saída (Pydantic)
-  routers/     rotas HTTP
-  services/    regras de negócio
-static/        front-end
-tests/         testes automatizados
+  modules/
+    cadastros/   fornecedores, clientes, categorias e produtos
+    estoque/     movimentações e saldo
+      models/      tabelas (SQLAlchemy)
+      schemas/     validação de entrada e saída (Pydantic)
+      routers/     rotas HTTP
+      services/    regras de negócio
+  config.py        configuração (variáveis de ambiente)
+  database.py      conexão com o banco
+  main.py          criação do app
+static/            front-end
+tests/             testes automatizados
 ```
 
+Regras da arquitetura:
+
+- A dependência só vai para baixo: estoque usa cadastros, e nunca o contrário.
+- Um módulo usa apenas os `services` (e os models) de outro, nunca os routers.
+- Cada tabela tem um módulo dono. O saldo do produto só é alterado pelo módulo de estoque.
+- Os routers são finos: validam a entrada, chamam o service e fecham a transação.
+
+## Endpoints
+
+| Módulo | Rotas | Observações |
+|---|---|---|
+| Sistema | `GET /health` | verificação de funcionamento |
+| Cadastros | `/fornecedores`, `/clientes`, `/categorias`, `/produtos` | CRUD com inativação, listagem paginada e filtros |
+| Estoque | `POST /movimentacoes`, `GET /movimentacoes`, `GET /movimentacoes/{id}` | histórico filtrável por produto e tipo; sem edição nem exclusão |
+
 ## Regras de negócio já implementadas
+
+**Cadastros**
 
 - Nada é apagado: `DELETE` apenas inativa o registro, preservando o histórico.
 - CNPJ de fornecedor e CPF/CNPJ de cliente são únicos e guardados só com números.
 - SKU de produto é único e normalizado (sem espaços, em maiúsculas).
 - Preços usam `Decimal` e não aceitam valor negativo.
-- O saldo de estoque não é editável diretamente em produtos.
 - Produto só pode usar categoria e fornecedor ativos.
 - Categoria ou fornecedor com produtos ativos não pode ser inativado (409).
 - Produto inativo só volta a ficar ativo se a categoria e o fornecedor também estiverem ativos.
-- O saldo de estoque só muda por movimentações (ENTRADA, SAIDA ou AJUSTE), nunca por edição direta do produto.
+
+**Estoque**
+
+- O saldo do produto só muda por movimentações (ENTRADA, SAIDA ou AJUSTE), nunca por edição direta.
 - Saída maior que o saldo retorna 409 e não grava nada.
+- AJUSTE define o saldo e exige um motivo.
 - Cada movimentação guarda o saldo anterior e o posterior, tornando o histórico auditável.
 - Movimentações são imutáveis: erro de lançamento se corrige com um ajuste.
 - Saldo e movimentação são gravados na mesma transação.
@@ -65,8 +93,10 @@ tests/         testes automatizados
 - [x] Estrutura do projeto e testes
 - [x] Cadastros: fornecedores, categorias, produtos e clientes
 - [x] Estoque: movimentações, saldo e histórico
-- [ ] Vendas
-- [ ] Compras
+- [x] Organização em módulos
+- [ ] Vendas: pedido, confirmação com baixa de estoque e cancelamento com estorno
+- [ ] Compras: pedido ao fornecedor com entrada de estoque
 - [ ] Financeiro: contas a pagar e a receber
+- [ ] PDV: venda rápida reaproveitando o módulo de vendas
 - [ ] Front-end
-- [ ] Dashboard, deploy e diagrama do banco
+- [ ] Dashboard, deploy com PostgreSQL e diagrama do banco

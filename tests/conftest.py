@@ -4,7 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import models 
+from app import modules  # noqa: F401
 from app.database import Base, get_db
 from app.main import app
 
