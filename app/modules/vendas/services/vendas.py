@@ -12,7 +12,6 @@ from app.modules.vendas.models.pedido_venda import PedidoVenda
 from app.modules.vendas.schemas.venda import VendaCreate
 
 
-
 def criar_venda(db: Session, dados: VendaCreate) -> PedidoVenda:
     if dados.cliente_id is not None:
         cliente = db.query(Cliente).filter(Cliente.id == dados.cliente_id).first()
