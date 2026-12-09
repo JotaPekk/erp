@@ -40,6 +40,7 @@ app/
   modules/
     cadastros/   fornecedores, clientes, categorias e produtos
     estoque/     movimentações e saldo
+    vendas/      pedidos, confirmação e cancelamento
       models/      tabelas (SQLAlchemy)
       schemas/     validação de entrada e saída (Pydantic)
       routers/     rotas HTTP
@@ -53,7 +54,7 @@ tests/             testes automatizados
 
 Regras da arquitetura:
 
-- A dependência só vai para baixo: estoque usa cadastros, e nunca o contrário.
+- A dependência só vai para baixo: estoque usa cadastros, vendas usa cadastros e estoque, e nunca o contrário.
 - Um módulo usa apenas os `services` (e os models) de outro, nunca os routers.
 - Cada tabela tem um módulo dono. O saldo do produto só é alterado pelo módulo de estoque.
 - Os routers são finos: validam a entrada, chamam o service e fecham a transação.
@@ -98,8 +99,7 @@ Regras da arquitetura:
 - Confirmar dá baixa no estoque de todos os itens, com origem VENDA, na mesma transação. Se um item não tem saldo, nada é gravado (409).
 - Cancelar um pedido ABERTO não mexe no estoque; cancelar um CONFIRMADO estorna todos os itens com uma ENTRADA.
 - Pedido já confirmado não pode ser confirmado de novo, e pedido cancelado não pode ser confirmado nem cancelado de novo (409).
-
-
+- O estorno do cancelamento funciona mesmo que o produto tenha sido inativado depois da venda.
 
 ## Roadmap
 
