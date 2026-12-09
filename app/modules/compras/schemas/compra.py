@@ -48,7 +48,7 @@ class CompraOut(BaseModel):
     total: Decimal
     observacao: str | None
     data_criacao: datetime
-    data_confirmacao: datetime | None
+    data_recebimento: datetime | None
     data_cancelamento: datetime | None
     itens: list[ItemCompraOut]
 
