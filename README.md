@@ -65,6 +65,7 @@ Regras da arquitetura:
 | Sistema | `GET /health` | verificação de funcionamento |
 | Cadastros | `/fornecedores`, `/clientes`, `/categorias`, `/produtos` | CRUD com inativação, listagem paginada e filtros |
 | Estoque | `POST /movimentacoes`, `GET /movimentacoes`, `GET /movimentacoes/{id}` | histórico filtrável por produto e tipo; sem edição nem exclusão |
+| Vendas | `POST /vendas`, `GET /vendas`, `GET /vendas/{id}`, `POST /vendas/{id}/confirmar`, `POST /vendas/{id}/cancelar` | pedido com itens; listagem paginada filtrável por status e cliente |
 
 ## Regras de negócio já implementadas
 
@@ -88,13 +89,25 @@ Regras da arquitetura:
 - Saldo e movimentação são gravados na mesma transação.
 - A origem da movimentação (manual, venda ou compra) é definida pelo servidor, não pelo cliente.
 
+**Vendas**
+
+- O pedido nasce ABERTO e não mexe no estoque.
+- O preço de cada item é copiado do produto na criação do pedido e não muda depois.
+- O total é calculado pelo servidor.
+- Cliente é opcional; se informado, precisa estar ativo. Produtos do pedido precisam estar ativos e não podem se repetir.
+- Confirmar dá baixa no estoque de todos os itens, com origem VENDA, na mesma transação. Se um item não tem saldo, nada é gravado (409).
+- Cancelar um pedido ABERTO não mexe no estoque; cancelar um CONFIRMADO estorna todos os itens com uma ENTRADA.
+- Pedido já confirmado não pode ser confirmado de novo, e pedido cancelado não pode ser confirmado nem cancelado de novo (409).
+
+
+
 ## Roadmap
 
 - [x] Estrutura do projeto e testes
 - [x] Cadastros: fornecedores, categorias, produtos e clientes
 - [x] Estoque: movimentações, saldo e histórico
 - [x] Organização em módulos
-- [ ] Vendas: pedido, confirmação com baixa de estoque e cancelamento com estorno
+- [x] Vendas: pedido, confirmação com baixa de estoque e cancelamento com estorno
 - [ ] Compras: pedido ao fornecedor com entrada de estoque
 - [ ] Financeiro: contas a pagar e a receber
 - [ ] PDV: venda rápida reaproveitando o módulo de vendas

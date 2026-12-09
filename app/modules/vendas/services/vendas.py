@@ -12,6 +12,7 @@ from app.modules.vendas.models.pedido_venda import PedidoVenda
 from app.modules.vendas.schemas.venda import VendaCreate
 
 
+
 def criar_venda(db: Session, dados: VendaCreate) -> PedidoVenda:
     if dados.cliente_id is not None:
         cliente = db.query(Cliente).filter(Cliente.id == dados.cliente_id).first()
@@ -52,7 +53,7 @@ def confirmar_venda(db: Session, venda: PedidoVenda) -> PedidoVenda:
         produto = db.query(Produto).filter(Produto.id == item.produto_id).first()
         if not produto or not produto.ativo:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+               status_code=422,
                 detail=f"Produto {item.produto_id} não encontrado ou inativo",
             )
         registrar_movimentacao(db, produto, "SAIDA", item.quantidade,

@@ -46,3 +46,11 @@ def fornecedor_id(client):
         json={"nome": "Distribuidora Alfa", "cnpj": "12345678000190"},
     )
     return resposta.json()["id"]
+
+
+@pytest.fixture
+def cliente_id(client):
+    resposta = client.post(
+        "/clientes/", json={"nome": "Daniel Bueno", "cpf_cnpj": "12345678909"}
+    )
+    return resposta.json()["id"]
